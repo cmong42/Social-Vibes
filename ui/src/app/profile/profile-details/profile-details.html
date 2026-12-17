@@ -1,0 +1,30 @@
+<main class="profile-details">
+  <a class="back-button" [routerLink]="backLink()">← {{ backLabel() }}</a>
+  <div
+    class="profile-picture"
+    role="img"
+    [attr.aria-label]="'Profile picture for ' + (profileId() ?? 'profile')"
+  >
+    {{ profileInitial() }}
+  </div>
+  <h1 class="profile-name">{{ profileId() }}</h1>
+
+  @if (loading()) {
+    <p>Loading profile...</p>
+  } @else if (error()) {
+    <p class="error" role="alert">Could not load profile: {{ error() }}</p>
+  } @else {
+    <p class="profile-value">{{ profileValue() }}</p>
+    <button
+      type="button"
+      class="add-button"
+      [disabled]="addedToContacts() || !contactsReady() || addingToContacts()"
+      (click)="addToContacts()"
+    >
+      ✚
+    </button>
+    @if (contactsError()) {
+      <p class="error" role="alert">Could not update contacts: {{ contactsError() }}</p>
+    }
+  }
+</main>

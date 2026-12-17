@@ -1,0 +1,168 @@
+<main class="chat-screen">
+  <section class="chat-shell">
+    <header class="chat-heading">
+      <div>
+        <h1 class="eyebrow">Chat</h1>
+      </div>
+      @if (selectedContact()) {
+        <div class="active-contact">
+          <span class="active-contact-copy">
+            <span>Chatting with </span>
+            <strong>{{ selectedContact() }}</strong>
+          </span>
+        </div>
+      }
+    </header>
+
+    <details class="chat-person-bar" aria-label="Choose a chat contact" open>
+      <summary class="contact-select-heading">
+        <span id="chat-contact-label"> Choose a contact</span>
+      </summary>
+      <div class="contact-select-content">
+        <p>Start a private conversation with someone in your circle.</p>
+        <select
+          id="chat-contact"
+          aria-labelledby="chat-contact-label"
+          [ngModel]="selectedContact()"
+          (ngModelChange)="selectContact($event)"
+          [disabled]="contactsLoading() || contacts().length === 0"
+        >
+          <option [ngValue]="null">Choose from your contacts</option>
+          @for (contact of contacts(); track contact) {
+            <option [ngValue]="contact">{{ contact }}</option>
+          }
+        </select>
+      </div>
+      <div class="contact-status" aria-live="polite">
+        @if (contactsLoading()) {
+          <span>Loading contacts...</span>
+        } @else if (contactsError()) {
+          <span class="error" role="alert">{{ contactsError() }}</span>
+        } @else if (contacts().length === 0) {
+          <a routerLink="/discover">Add someone to Contacts first</a>
+        } @else if (profileLoading()) {
+          <span>Loading profile...</span>
+        } @else if (profileError()) {
+          <span class="error" role="alert">{{ profileError() }}</span>
+        } @else if (historyLoading()) {
+          <span>Loading chat history...</span>
+        } @else if (historyLoadError()) {
+          <span class="error" role="alert"
+            >Could not load saved history: {{ historyLoadError() }}</span
+          >
+        }
+      </div>
+    </details>
+
+    <section class="conversation-panel" aria-label="Conversation">
+      <div class="messages" #messageList aria-live="polite">
+        @if (!selectedContact()) {
+          <div class="chat-empty">
+            <h2>Your next great conversation starts here</h2>
+          </div>
+        } @else if (messages.length === 0 && !sending()) {
+          <div class="chat-empty">
+            <h2>Say hello to {{ selectedContact() }}</h2>
+            <p>Your conversation is ready whenever you are.</p>
+          </div>
+        }
+
+        <div
+          *ngFor="let msg of messages; let i = index"
+          class="message-row"
+          [ngClass]="{ user: msg.user, bot: !msg.user }"
+          (contextmenu)="openEmojiPicker($event, i)"
+        >
+          <div class="bubble-container">
+            <div class="bubble">{{ msg.text }}</div>
+            @if (msg.reactions?.length) {
+              <span class="reaction-bubble" role="group" aria-label="Message reactions">
+                @for (reaction of msg.reactions ?? []; track $index) {
+                  {{ reaction }}
+                }
+              </span>
+            }
+          </div>
+          <button
+            type="button"
+            class="emoji-trigger"
+            aria-label="Add emoji reaction"
+            (click)="openEmojiPicker($event, i)"
+          >
+            ☺
+          </button>
+        </div>
+      </div>
+
+      <div class="composer-status" aria-live="polite">
+        @if (sending()) {
+          <p class="model-status" role="status">Thinking...</p>
+        }
+        @if (modelError()) {
+          <p class="model-error" role="alert">{{ modelError() }}</p>
+        }
+        @if (historySaveError()) {
+          <p class="model-error" role="alert">
+            Could not save chat history: {{ historySaveError() }}
+          </p>
+        }
+      </div>
+
+      <div class="composer">
+        <div class="input-wrapper">
+          <input
+            [(ngModel)]="newMessage"
+            (keyup.enter)="sendMessage()"
+            aria-label="Type a message"
+            placeholder="Write a message..."
+            [disabled]="
+              !selectedContact() ||
+              profileLoading() ||
+              historyLoading() ||
+              sending() ||
+              !!profileError()
+            "
+          />
+        </div>
+        <button
+          type="button"
+          class="send-button"
+          (click)="sendMessage()"
+          [disabled]="
+            !selectedContact() ||
+            profileLoading() ||
+            historyLoading() ||
+            sending() ||
+            !!profileError() ||
+            !profileDescription() ||
+            !newMessage.trim()
+          "
+        >
+          <span>⌲</span>
+        </button>
+      </div>
+    </section>
+  </section>
+</main>
+
+@if (selectedMessageIndex !== null) {
+  <div
+    class="emoji-picker"
+    [style.top.px]="emojiPickerPosition.y"
+    [style.left.px]="emojiPickerPosition.x"
+  >
+    @for (emoji of emojis; track emoji) {
+      <button
+        type="button"
+        class="emoji-option"
+        [attr.aria-label]="'Add ' + emoji"
+        (click)="addEmoji(emoji)"
+      >
+        {{ emoji }}
+      </button>
+    }
+    <button type="button" class="close" aria-label="Cancel emoji reaction" (click)="closePicker()">
+      Cancel
+    </button>
+  </div>
+}

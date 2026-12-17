@@ -1,0 +1,123 @@
+<article class="post-card">
+  <div class="post-content">
+    <header class="post-meta">
+      <span>{{ post.personality }}</span>
+      <time [attr.datetime]="post.createdAt.toISOString()">
+        {{ post.createdAt | date: 'shortTime' }}
+      </time>
+    </header>
+    <p class="post-text">{{ post.text }}</p>
+
+    <div class="post-actions">
+      @if (addedReactions.length) {
+        <div class="reaction-list" role="group" aria-label="Your post reactions">
+          @for (reaction of addedReactions; track reaction.emoji) {
+            <button
+              type="button"
+              class="reaction-count"
+              [attr.aria-label]="
+                'Add another ' +
+                reaction.emoji +
+                ' reaction; ' +
+                reaction.mine +
+                ' from you, ' +
+                reaction.count +
+                ' total'
+              "
+              [title]="reaction.count + ' total; you added ' + reaction.mine"
+              [disabled]="userLoading() || !currentUser()?.name.trim()"
+              (click)="addEmoji(reaction.emoji)"
+            >
+              {{ reaction.emoji }} <span>{{ reaction.count }}</span>
+              <small>you {{ reaction.mine }}</small>
+            </button>
+          }
+        </div>
+      }
+      <button
+        type="button"
+        class="emoji-trigger"
+        aria-label="Add emoji reaction"
+        [disabled]="userLoading() || !currentUser()?.name.trim()"
+        (click)="openEmojiPicker($event)"
+      >
+        ☺
+      </button>
+
+      <details class="comments-tab">
+        <summary>
+          Comments <span class="comment-count">{{ comments().length }}</span>
+        </summary>
+        <section class="comments-dropdown" aria-label="Post comments">
+          @if (comments().length) {
+            <ol class="comment-list">
+              @for (comment of comments(); track $index) {
+                <li>
+                  <strong>{{ comment.name }}</strong>
+                  <span>{{ comment.text }}</span>
+                </li>
+              }
+            </ol>
+          } @else {
+            <p class="comments-empty">No comments yet.</p>
+          }
+          <form class="comment-composer" (ngSubmit)="addComment()">
+            <label class="visually-hidden" [attr.for]="'comment-' + post.id">Add a comment</label>
+            <textarea
+              [id]="'comment-' + post.id"
+              name="comment"
+              [(ngModel)]="newComment"
+              maxlength="500"
+              rows="2"
+              placeholder="Write a comment..."
+              [disabled]="userLoading() || !currentUser()?.name.trim()"
+            ></textarea>
+            <button
+              type="submit"
+              [disabled]="userLoading() || !currentUser()?.name.trim() || !newComment.trim()"
+            >
+              Comment
+            </button>
+          </form>
+        </section>
+      </details>
+    </div>
+    @if (userLoading()) {
+      <p class="activity-status" role="status">Loading your profile...</p>
+    } @else if (userError()) {
+      <p class="activity-error" role="alert">Could not identify you: {{ userError() }}</p>
+    } @else if (!currentUser()?.name.trim()) {
+      <p class="activity-status">
+        Add your name in <a routerLink="/settings">Settings</a> to react or comment.
+      </p>
+    }
+    @if (activitySaveError()) {
+      <p class="activity-error" role="alert">
+        Could not save your reaction or comment: {{ activitySaveError() }}
+      </p>
+    }
+  </div>
+</article>
+
+@if (selectedEmojiPicker) {
+  <div
+    class="emoji-picker"
+    [style.top.px]="emojiPickerPosition.y"
+    [style.left.px]="emojiPickerPosition.x"
+    aria-label="Choose a reaction"
+  >
+    @for (emoji of emojis; track emoji) {
+      <button
+        type="button"
+        class="emoji-option"
+        [attr.aria-label]="'Add ' + emoji"
+        (click)="addEmoji(emoji)"
+      >
+        {{ emoji }}
+      </button>
+    }
+    <button type="button" class="picker-close" aria-label="Cancel reaction" (click)="closePicker()">
+      Cancel
+    </button>
+  </div>
+}

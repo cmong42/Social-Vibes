@@ -1,0 +1,31 @@
+<section class="profiles">
+  <header class="profiles-heading">
+    <p class="eyebrow">MEET SOMEONE NEW</p>
+    <h1>Profiles</h1>
+    <p class="subtitle">Choose a profile to learn more.</p>
+  </header>
+
+  @if (loading()) {
+    <p class="state-message">Loading profiles...</p>
+  } @else if (error()) {
+    <p class="state-message error" role="alert">
+      Could not load profiles: {{ error() }}
+    </p>
+  } @else if (profiles().length === 0) {
+    <p class="state-message">No profiles found.</p>
+  } @else {
+    <ul class="profile-list">
+      @for (profile of profiles(); track profile.name) {
+        <li>
+          <a class="profile-card" [routerLink]="['/profile', profile.name]">
+            <span class="profile-avatar" aria-hidden="true">
+              {{ profile.name.slice(0, 1).toUpperCase() }}
+            </span>
+            <span class="profile-name">{{ profile.name }}</span>
+            <span class="profile-arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</section>

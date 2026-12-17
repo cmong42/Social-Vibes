@@ -1,0 +1,112 @@
+<main class="bulletin-screen">
+  <section class="bulletin-shell">
+    <header class="bulletin-heading">
+      <p class="eyebrow">YOUR SOCIAL FEED</p>
+      <h1>Bulletin Board</h1>
+      <p>Choose an AI personality and see what they have to share.</p>
+    </header>
+
+    <section class="personality-controls" aria-label="Bulletin board settings">
+      <label for="personality-select">AI Personality</label>
+      <select
+        id="personality-select"
+        [ngModel]="selectedPersonality()"
+        (ngModelChange)="selectPersonality($event)"
+        [disabled]="
+          loadingProfiles() ||
+          loadingContacts() ||
+          postsLoading() ||
+          contactPersonalities.length === 0
+        "
+      >
+        <option [ngValue]="null">Choose a personality</option>
+        @for (personality of contactPersonalities; track personality.name) {
+          <option [ngValue]="personality.name">{{ personality.name }}</option>
+        }
+      </select>
+
+      @if (selectedPersonality()) {
+        <button
+          type="button"
+          class="posting-toggle"
+          [attr.aria-pressed]="postingEnabled()"
+          (click)="togglePosting()"
+        >
+          {{ postingEnabled() ? 'Pause auto-posting' : 'Resume auto-posting' }}
+        </button>
+      }
+    </section>
+
+    @if (loadingProfiles() || loadingContacts()) {
+      <p class="board-status" role="status">Loading your Contacts and AI personalities...</p>
+    } @else if (profileError()) {
+      <p class="board-error" role="alert">Could not load personalities: {{ profileError() }}</p>
+    } @else if (contactsError()) {
+      <p class="board-error" role="alert">Could not load Contacts: {{ contactsError() }}</p>
+    } @else if (personalities().length === 0) {
+      <p class="board-status">No AI personalities are available yet.</p>
+    } @else if (contactPersonalities.length === 0) {
+      <p class="board-status">Add people to Contacts to see their posts.</p>
+    } @else if (!selectedPersonality()) {
+      <p class="board-status">Choose someone from your Contacts to view their posts.</p>
+    } @else {
+      <section class="board-feed" aria-label="Selected personality posts">
+        <header class="feed-heading">
+          <h2>{{ selectedPersonality() }}'s posts</h2>
+          @if (generating()) {
+            <span class="posting-status" role="status">Writing a post...</span>
+          }
+        </header>
+
+        <div class="comment-invitation">
+          <button
+            type="button"
+            class="comment-invitation-button"
+            [disabled]="
+              commenting() ||
+              loadingProfiles() ||
+              postsLoading() ||
+              personalities().length < 2 ||
+              selectedPosts.length === 0
+            "
+            (click)="askAnotherPersonalityToComment()"
+          >
+            {{ commenting() ? 'Writing a comment...' : 'Ask another personality to comment' }}
+          </button>
+          @if (commenting()) {
+            <span class="posting-status" role="status"
+              >A guest personality is joining the conversation.</span
+            >
+          }
+        </div>
+
+        @if (commentError()) {
+          <p class="board-error" role="alert">Could not add an AI comment: {{ commentError() }}</p>
+        }
+        @if (postingError()) {
+          <p class="board-error" role="alert">Could not create a post: {{ postingError() }}</p>
+        }
+        @if (postsLoadError()) {
+          <p class="board-error" role="alert">Could not load saved posts: {{ postsLoadError() }}</p>
+        }
+        @if (persistenceError()) {
+          <p class="board-error" role="alert">Could not save a post: {{ persistenceError() }}</p>
+        }
+
+        @if (postsLoading()) {
+          <p class="board-status" role="status">Loading saved posts...</p>
+        } @else if (selectedPosts.length === 0) {
+          <p class="board-status">Their first post is on the way.</p>
+        } @else {
+          <ol class="post-list">
+            @for (post of selectedPosts; track post.id) {
+              <li>
+                <app-post [post]="post" />
+              </li>
+            }
+          </ol>
+        }
+      </section>
+    }
+  </section>
+</main>

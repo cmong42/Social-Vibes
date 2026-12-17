@@ -1,0 +1,113 @@
+.profiles {
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: clamp(1.5rem, 6vw, 3rem) 1.25rem
+    max(2rem, env(safe-area-inset-bottom));
+  background:
+    radial-gradient(ellipse at 10% 0, #4d2e7a66 0, transparent 38%),
+    linear-gradient(160deg, #10111e, #090a12 72%);
+  color: #f5f2ff;
+}
+
+.profiles-heading,
+.profile-list {
+  width: min(100%, 38rem);
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.profiles-heading {
+  margin-bottom: 1.75rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  color: #b6a1ff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.profiles-heading h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(2rem, 8vw, 2.75rem);
+  line-height: 1.1;
+}
+
+.subtitle {
+  margin: 0.65rem 0 0;
+  color: #aaa5b7;
+  line-height: 1.5;
+}
+
+.profile-list {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-card {
+  display: flex;
+  min-height: 4.25rem;
+  align-items: center;
+  gap: 0.9rem;
+  box-sizing: border-box;
+  padding: 0.75rem 1rem;
+  border: 1px solid #ffffff12;
+  border-radius: 0.9rem;
+  background: linear-gradient(110deg, #1a1928, #141520);
+  color: #f1edfa;
+  text-decoration: none;
+  box-shadow: 0 0.35rem 1rem #0003;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
+}
+
+.profile-card:hover,
+.profile-card:focus-visible {
+  border-color: #a87cff88;
+  box-shadow: 0 0.35rem 1rem #0003, 0 0 1rem #9c7cff33;
+  transform: translateY(-1px);
+}
+
+.profile-avatar {
+  display: grid;
+  width: 2.75rem;
+  aspect-ratio: 1;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #a87cff88;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #49346c, #22243c);
+  color: #e8d8ff;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.profile-name {
+  flex: 1;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.profile-arrow {
+  color: #b6a1ff;
+  font-size: 1.25rem;
+}
+
+.state-message {
+  width: min(100%, 38rem);
+  margin: 1.25rem auto;
+  color: #aaa5b7;
+  line-height: 1.5;
+}
+
+.error {
+  color: #ff9eae;
+}

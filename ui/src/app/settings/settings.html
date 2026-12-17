@@ -1,0 +1,93 @@
+<main class="settings-screen">
+  <section class="settings-shell">
+    <header class="settings-heading">
+      <p class="eyebrow">MAKE IT YOURS</p>
+      <h1>Profile settings</h1>
+      <p class="subtitle">Choose how you appear to others in the community.</p>
+    </header>
+
+    @if (error()) {
+      <p class="settings-error" role="alert">{{ error() }}</p>
+    }
+
+    @if (loading()) {
+      <p class="settings-status" role="status">Loading your settings...</p>
+    } @else {
+      <form class="settings-form" (ngSubmit)="save()">
+        <section class="picture-section" aria-label="Profile picture">
+          <div class="profile-picture">
+            @if (photo()) {
+              <img [src]="photo()" alt="Your profile picture" />
+            } @else {
+              <span aria-hidden="true">{{ displayInitials() }}</span>
+            }
+          </div>
+          <div class="picture-actions">
+            <p class="field-label">Profile picture</p>
+            <div class="picture-buttons">
+              <button type="button" class="secondary-button" (click)="cameraInput.click()">
+                Take photo
+              </button>
+              <button type="button" class="secondary-button" (click)="libraryInput.click()">
+                Choose from library
+              </button>
+              @if (photo()) {
+                <button type="button" class="text-button" (click)="removePhoto()">
+                  Remove picture
+                </button>
+              }
+            </div>
+            <input
+              #cameraInput
+              class="visually-hidden"
+              type="file"
+              accept="image/*"
+              capture="user"
+              aria-label="Take a profile photo with your camera"
+              (change)="selectPhoto($event)"
+            />
+            <input
+              #libraryInput
+              class="visually-hidden"
+              type="file"
+              accept="image/*"
+              aria-label="Choose a profile photo from your library"
+              (change)="selectPhoto($event)"
+            />
+          </div>
+        </section>
+
+        <label class="field">
+          <span>Name</span>
+          <input
+            type="text"
+            name="name"
+            [(ngModel)]="name"
+            maxlength="80"
+            autocomplete="name"
+            required
+          />
+        </label>
+
+        <label class="field">
+          <span>Description</span>
+          <textarea
+            name="description"
+            [(ngModel)]="description"
+            maxlength="500"
+            rows="5"
+            placeholder="Tell people a little about yourself..."
+          ></textarea>
+        </label>
+
+        @if (saved()) {
+          <p class="settings-success" role="status">Your profile was saved.</p>
+        }
+
+        <button class="save-button" type="submit" [disabled]="saving() || !name.trim()">
+          {{ saving() ? 'Saving...' : 'Save' }}
+        </button>
+      </form>
+    }
+  </section>
+</main>

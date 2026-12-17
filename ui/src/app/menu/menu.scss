@@ -1,0 +1,161 @@
+.card-container {
+  display: flex;
+  width: 100%;
+  flex: 1;
+  min-height: 100%;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: radial-gradient(ellipse at 50% 30%, #25204a 0, transparent 55%), #090a12;
+}
+
+.card {
+  position: relative;
+  width: 100%;
+  max-width: 34rem;
+  height: 90vh;
+  max-height: 48rem;
+  min-height: 34rem;
+  border-radius: 1.25rem;
+  box-shadow: 0 1rem 3rem #0008;
+  perspective: 1000px;
+  transform-style: preserve-3d;
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: clamp(1.25rem, 5vw, 2rem);
+  border-radius: inherit;
+  backface-visibility: hidden;
+  text-align: center;
+}
+
+.front,
+.back {
+  transition: transform 0.8s ease;
+}
+
+.front {
+  z-index: 2;
+  background: linear-gradient(145deg, #62409e, #266d69);
+  color: #fff;
+  cursor: pointer;
+  transform: rotateY(0deg);
+}
+
+.back {
+  z-index: 3;
+  background: linear-gradient(145deg, #276c8b, #188269);
+  color: #fff;
+  transform: rotateY(180deg);
+}
+
+.card.flipped .front {
+  transform: rotateY(180deg);
+}
+
+.card.flipped .back {
+  transform: rotateY(0deg);
+}
+
+.card h2,
+.card h3,
+.card p {
+  color: inherit;
+}
+
+.card h2 {
+  margin: 0;
+  font-size: clamp(2rem, 9vw, 3rem);
+}
+
+.card h3 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.5rem, 7vw, 2rem);
+}
+
+.menu-list {
+  width: min(100%, 18rem);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.menu-list li {
+  margin: 0.35rem 0;
+}
+
+.menu-list a {
+  display: grid;
+  min-height: 2.75rem;
+  place-items: center;
+  border-radius: 0.65rem;
+  color: #f3f3f3;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: clamp(1rem, 4vw, 1.2rem);
+}
+
+.menu-list a:hover,
+.menu-list a:focus-visible,
+.flip-back:hover,
+.flip-back:focus-visible {
+  text-shadow: 0 0 0.75rem #fff;
+}
+
+.flip-back {
+  min-height: 2.75rem;
+  margin-top: 1rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.pulse-text {
+  position: absolute;
+  bottom: max(2rem, env(safe-area-inset-bottom));
+  font-size: 0.9rem;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.menu-list a:hover,
+.menu-list a:focus-visible {
+  background: rgb(255 255 255 / 12%);
+}
+
+@media (max-height: 480px) {
+  .card {
+    height: calc(100dvh - 1.5rem);
+    min-height: 0;
+  }
+
+  .card-face {
+    justify-content: flex-start;
+  }
+
+  .pulse-text {
+    position: static;
+    margin-top: 1.25rem;
+  }
+}

@@ -1,0 +1,209 @@
+.settings-screen {
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: clamp(1.5rem, 6vw, 3rem) 1.25rem max(2rem, env(safe-area-inset-bottom));
+  background:
+    radial-gradient(ellipse at 10% 0, #4d2e7a66 0, transparent 38%),
+    linear-gradient(160deg, #10111e, #090a12 72%);
+  color: #f5f2ff;
+}
+
+.settings-shell {
+  width: min(100%, 38rem);
+  margin: 0 auto;
+}
+
+.settings-heading {
+  margin-bottom: 1.75rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  color: #b6a1ff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.settings-heading h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(2rem, 8vw, 2.75rem);
+  line-height: 1.1;
+}
+
+.subtitle,
+.settings-status {
+  margin: 0.65rem 0 0;
+  color: #aaa5b7;
+  line-height: 1.5;
+}
+
+.settings-form {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 4vw, 1.5rem);
+  border: 1px solid #ffffff14;
+  border-radius: 0.9rem;
+  background: linear-gradient(110deg, #1a1928, #141520);
+  box-shadow: 0 0.35rem 1rem #0003;
+}
+
+.picture-section {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #ffffff14;
+}
+
+.profile-picture {
+  display: grid;
+  width: 5rem;
+  aspect-ratio: 1;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #a87cff88;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #49346c, #22243c);
+  color: #e8d8ff;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.profile-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.picture-actions {
+  min-width: 0;
+}
+
+.field-label,
+.field > span {
+  display: block;
+  margin: 0 0 0.45rem;
+  color: #d7d0e7;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.picture-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.secondary-button,
+.text-button,
+.save-button {
+  min-height: 2.65rem;
+  box-sizing: border-box;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #3b3650;
+  border-radius: 0.65rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.secondary-button {
+  background: #171723;
+  color: #f5f2ff;
+}
+
+.text-button {
+  border-color: transparent;
+  background: transparent;
+  color: #ffb0bd;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #3b3650;
+  border-radius: 0.65rem;
+  outline: 0;
+  background: #11121d;
+  color: #f5f2ff;
+  font: inherit;
+}
+
+.field input {
+  min-height: 2.9rem;
+}
+
+.field textarea {
+  min-height: 7rem;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.field input:focus,
+.field textarea:focus {
+  border-color: #9c7cff;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: #888397;
+}
+
+.save-button {
+  min-height: 2.9rem;
+  border-color: #55e6c1;
+  background: #55e6c1;
+  color: #09241f;
+  font-weight: 700;
+}
+
+.save-button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.settings-error,
+.settings-success {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.settings-error {
+  color: #ff9eae;
+}
+
+.settings-success {
+  color: #8debd5;
+}
+
+.settings-status {
+  margin-top: 1rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.secondary-button:focus-visible,
+.text-button:focus-visible,
+.save-button:focus-visible {
+  outline: 2px solid #9c7cff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 34rem) {
+  .picture-section {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

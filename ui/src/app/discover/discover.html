@@ -1,0 +1,48 @@
+<main class="discover-screen">
+  <section class="search-panel">
+    <p class="eyebrow">DISCOVER</p>
+    <h1>Who do you want to chat with?</h1>
+    <label class="search-box">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <input
+        type="search"
+        name="profileQuery"
+        [(ngModel)]="query"
+        (ngModelChange)="onQueryChange($event)"
+        placeholder="Describe the kind of person..."
+        autocomplete="off"
+      />
+    </label>
+    @if (loadingProfiles()) {
+      <p class="search-status" role="status">Loading profiles...</p>
+    } @else if (profileError()) {
+      <p class="search-error" role="alert">Could not load profiles: {{ profileError() }}</p>
+    } @else if (searching()) {
+      <p class="search-status" role="status">Searching profiles...</p>
+    } @else if (query.trim() && !hasSearched()) {
+      <p class="hint">Preparing your profile search...</p>
+    } @else if (hasSearched() && results().length === 0) {
+      <p class="hint" role="status">No relevant profiles found.</p>
+    } @else if (results().length > 0) {
+      <ul class="discover-results" aria-label="Relevant profiles">
+        @for (profile of results(); track profile.name) {
+          <li>
+            <a class="discover-result" [routerLink]="['/profile', profile.name]">
+              <span class="result-avatar" aria-hidden="true">
+                {{ profile.name.slice(0, 1).toUpperCase() }}
+              </span>
+              <span class="result-name">{{ profile.name }}</span>
+              <span class="result-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="hint">Tell us what kind of conversation you are looking for.</p>
+    }
+  </section>
+  <br />
+  <button class="button" routerLink="/profile" aria-label="View all profiles">
+    View all profiles
+  </button>
+</main>

@@ -1,0 +1,38 @@
+<main class="card-container">
+  <div class="card" [class.flipped]="flipService.flipped()">
+    <div
+      class="card-face front"
+      role="button"
+      tabindex="0"
+      aria-label="Flip to menu"
+      (click)="flipService.setFlipped(true)"
+      (keydown.enter)="flipService.setFlipped(true)"
+      (keydown.space)="$event.preventDefault(); flipService.setFlipped(true)"
+    >
+      <h2>social-vibes</h2>
+      <p>{{ dayAndDate() }}</p>
+      <p>Welcome to Social Vibes!</p>
+      <div class="pulse-text">Tap to view menu</div>
+    </div>
+    <section class="card-face back" aria-label="Main menu">
+      <h3>Menu</h3>
+      <nav>
+        <ul class="menu-list">
+          @for (item of menuItems; track item.link) {
+            <li>
+              <a
+                [routerLink]="item.link"
+                (click)="flipService.setFlipped(false)"
+              >
+                {{ item.title }}
+              </a>
+            </li>
+          }
+        </ul>
+      </nav>
+      <button type="button" class="flip-back" (click)="flipService.setFlipped(false)">
+        Back to welcome
+      </button>
+    </section>
+  </div>
+</main>

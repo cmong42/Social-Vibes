@@ -1,0 +1,87 @@
+.profile-details {
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: clamp(1.25rem, 5vw, 2rem) 1rem max(2rem, env(safe-area-inset-bottom));
+  background:
+    radial-gradient(ellipse at 50% 0, #4d2e7a66 0, transparent 38%),
+    linear-gradient(160deg, #10111e, #090a12 72%);
+  color: #f3edff;
+}
+
+.back-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  margin-bottom: 1.25rem;
+  color: #d7c8ff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back-button:focus-visible {
+  border-radius: 0.4rem;
+  outline: 2px solid #9c7cff;
+  outline-offset: 2px;
+}
+
+.profile-picture {
+  display: grid;
+  width: 6rem;
+  aspect-ratio: 1;
+  margin: 0 auto 1rem;
+  place-items: center;
+  border: 1px solid #a87cff88;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #49346c, #22243c);
+  color: #e8d8ff;
+  font-size: 2.5rem;
+  font-weight: 700;
+  box-shadow: 0 0 1.25rem #9c7cff44;
+}
+
+.profile-name {
+  margin: 0 0 1.5rem;
+  color: #fff;
+  font-size: clamp(1.25rem, 5vw, 1.5rem);
+  text-align: center;
+  text-transform: capitalize;
+  overflow-wrap: anywhere;
+}
+
+.profile-value {
+  width: min(100%, 42rem);
+  margin: 0 auto;
+  color: #f3edff;
+  font-size: clamp(1rem, 3.8vw, 1.1rem);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-shadow: 0 0 0.5rem #bc13fe80;
+}
+
+.add-button {
+  display: block;
+  min-height: 2.9rem;
+  max-width: 100%;
+  margin: 1.5rem auto 0;
+  padding: 0.75rem 1.5rem;
+  border: 1px solid #00f5ff;
+  border-radius: 0.5rem;
+  background: #101020;
+  color: #00f5ff;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 0 0.75rem #00f5ff55;
+}
+
+.add-button:disabled {
+  border-color: #686078;
+  color: #a9a2b3;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.error {
+  color: #ff5c9a;
+  text-align: center;
+}

@@ -1,0 +1,14 @@
+<main class="app-shell">
+  @if (!isHome()) {
+    <header class="app-header">
+      <a class="back-button" [routerLink]="backLink()" aria-label="Back">
+        <span aria-hidden="true">←</span>
+        <span>Back</span>
+      </a>
+    </header>
+  }
+
+  <section class="app-page">
+    <router-outlet></router-outlet>
+  </section>
+</main>
