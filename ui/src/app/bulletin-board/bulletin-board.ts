@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LiteRtChatService } from '../chat/litert-chat.service';
+import { ChatGenerationService } from '../chat/chat-generation.service';
 import { ContactsDatabase } from '../contacts/contacts-database';
 import {
   ApiPersistenceService,
@@ -86,7 +86,7 @@ export class BulletinBoard implements OnInit, OnDestroy {
   private generationVersion = 0;
 
   constructor(
-    private readonly liteRtChat: LiteRtChatService,
+    private readonly chatGeneration: ChatGenerationService,
     private readonly persistence: ApiPersistenceService,
     private readonly contactsDatabase: ContactsDatabase,
   ) {}
@@ -188,10 +188,7 @@ export class BulletinBoard implements OnInit, OnDestroy {
         personality.description,
         targetPost,
       );
-      const response = await this.liteRtChat.generateResponse(
-        prompt,
-        `bulletin-comment-${personality.name}`,
-      );
+      const response = await this.chatGeneration.generateResponse(prompt);
       const generated = parseBulletinCommentResponse(response);
       const userId = `ai-${personality.name}`;
       const previousReaction = targetPost.reactions[userId] ?? {
@@ -301,10 +298,7 @@ export class BulletinBoard implements OnInit, OnDestroy {
     this.postingError.set(null);
     try {
       const prompt = buildBulletinPostPrompt(personalityName, personality.description);
-      const response = await this.liteRtChat.generateResponse(
-        prompt,
-        `bulletin-${personalityName}`,
-      );
+      const response = await this.chatGeneration.generateResponse(prompt);
       if (
         generationVersion !== this.generationVersion ||
         !this.postingEnabled() ||

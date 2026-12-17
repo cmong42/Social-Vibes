@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LiteRtChatService } from '../chat/litert-chat.service';
+import { ChatGenerationService } from '../chat/chat-generation.service';
 import { ContactsDatabase } from '../contacts/contacts-database';
 import { ApiPersistenceService } from '../api-persistence.service';
 import { UserSettingsService } from '../settings/user-settings.service';
@@ -43,7 +43,7 @@ describe('BulletinBoard', () => {
       imports: [BulletinBoard],
       providers: [
         {
-          provide: LiteRtChatService,
+          provide: ChatGenerationService,
           useValue: { generateResponse },
         },
         {
@@ -279,8 +279,7 @@ describe('BulletinBoard', () => {
 
     await component.askAnotherPersonalityToComment();
 
-    const [prompt, profileId] = generateResponse.mock.calls.at(-1) as [string, string];
-    expect(profileId).toBe('bulletin-comment-billie');
+    const [prompt] = generateResponse.mock.calls.at(-1) as [string];
     expect(prompt).toContain('You are billie');
     expect(prompt).toContain("I'm are a nonplussed");
     expect(prompt).toContain('Post: Post recent-3');

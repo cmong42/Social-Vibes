@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ContactsDatabase } from '../contacts/contacts-database';
 import { ApiPersistenceService } from '../api-persistence.service';
-import { LiteRtChatService } from './litert-chat.service';
+import { ChatGenerationService } from './chat-generation.service';
 import { getAiPersonality } from '../ai-personalities';
 
 const MAX_CONTEXT_MESSAGES = 20;
@@ -65,7 +65,7 @@ export class Chat implements OnInit {
 
   constructor(
     private readonly contactsDatabase: ContactsDatabase,
-    private readonly liteRtChat: LiteRtChatService,
+    private readonly chatGeneration: ChatGenerationService,
     private readonly persistence: ApiPersistenceService,
   ) {}
 
@@ -177,7 +177,7 @@ export class Chat implements OnInit {
     this.sending.set(true);
 
     try {
-      const response = await this.liteRtChat.generateResponse(prompt, contact);
+      const response = await this.chatGeneration.generateResponse(prompt);
       const cleanResponse = response.replace(/^(?:\s*<br\s*\/?>\s*)+/i, '').trim();
       if (!cleanResponse) {
         throw new Error('The model returned an empty reply.');

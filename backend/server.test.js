@@ -15,9 +15,9 @@ describe('SQLite persistence API', () => {
     db = undefined;
   });
 
-  async function startServer() {
+  async function startServer(options = {}) {
     db = createDatabase(':memory:');
-    server = createApp({ db }).listen(0);
+    server = createApp({ db, ...options }).listen(0);
     await new Promise((resolve) => server.once('listening', resolve));
     baseUrl = `http://127.0.0.1:${server.address().port}/api`;
   }
@@ -49,6 +49,33 @@ describe('SQLite persistence API', () => {
     })).status, 201);
     assert.deepEqual(await (await fetch(historyUrl)).json(), [firstTurn, secondTurn]);
     assert.deepEqual(await (await fetch(`${baseUrl}/chat-history/billie`)).json(), []);
+  });
+
+  it('forwards app prompts to Ollama without the legacy system prompt', async () => {
+    const requests = [];
+    await startServer({
+      fetchImpl: async (url, options) => {
+        requests.push({ url, options });
+        return new Response(JSON.stringify({ message: { content: 'A helpful reply.' } }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      },
+    });
+
+    const response = await fetch(`http://127.0.0.1:${server.address().port}/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: 'You are Sunny. Say hello.' }),
+    });
+
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { reply: 'A helpful reply.' });
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].url, 'http://127.0.0.1:11434/api/chat');
+    assert.deepEqual(JSON.parse(requests[0].options.body).messages, [
+      { role: 'user', content: 'You are Sunny. Say hello.' },
+    ]);
   });
 
   it('persists bulletin posts, reaction updates, and comments in the shared database', async () => {

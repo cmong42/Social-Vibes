@@ -37,7 +37,7 @@ describe('Post', () => {
 
     fixture = TestBed.createComponent(Post);
     fixture.componentRef.setInput('post', {
-      id: 'firebase-post-1',
+      id: 'post-1',
       personality: 'Avery',
       text: 'Hello from the board!',
       createdAt: new Date('2026-11-08T12:00:00Z'),
@@ -84,12 +84,12 @@ describe('Post', () => {
       expect(saveBulletinReaction).toHaveBeenCalledTimes(3);
       expect(saveBulletinComment).toHaveBeenCalledTimes(1);
     });
-    expect(saveBulletinReaction).toHaveBeenLastCalledWith('firebase-post-1', 'user-1', {
+    expect(saveBulletinReaction).toHaveBeenLastCalledWith('post-1', 'user-1', {
       name: 'Avery',
       counts: { '❤️': 2, '👍': 1 },
     });
     expect(saveBulletinComment).toHaveBeenCalledWith(
-      'firebase-post-1',
+      'post-1',
       expect.objectContaining({ userId: 'user-1', name: 'Avery', text: 'Great post!' }),
     );
   });

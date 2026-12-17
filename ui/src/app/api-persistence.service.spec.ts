@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Capacitor } from '@capacitor/core';
 import { ApiPersistenceService } from './api-persistence.service';
 
 const API_URL = 'http://localhost:3000/api';
@@ -36,6 +37,19 @@ describe('ApiPersistenceService', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(turn),
     });
+  });
+
+  it('uses the backend host instead of WebView localhost on native platforms', async () => {
+    vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('android');
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify([]), { status: 200 }),
+    );
+
+    await new ApiPersistenceService().loadChatTurns('sunny');
+
+    expect(fetchSpy).toHaveBeenCalledWith(
+      'http://100.112.113.39:3000/api/chat-history/sunny',
+    );
   });
 
   it('loads bulletin activity, creates a post, and saves reactions and comments', async () => {

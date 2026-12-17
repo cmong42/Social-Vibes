@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { getBackendOrigin } from './backend-url';
 
 export interface ChatTurn {
   userMessage: string;
@@ -37,13 +38,11 @@ export interface UserProfile {
   initials: string;
 }
 
-const API_BASE_URL = `${globalThis.location?.protocol ?? 'http:'}//${globalThis.location?.hostname ?? 'localhost'}:3000/api`;
-
 @Injectable({ providedIn: 'root' })
 export class ApiPersistenceService {
   async loadChatTurns(profileName: string): Promise<ChatTurn[]> {
     const data = await this.readJson(
-      `${API_BASE_URL}/chat-history/${encodeURIComponent(profileName)}`,
+      `${this.apiBaseUrl()}/chat-history/${encodeURIComponent(profileName)}`,
       'chat history',
     );
     return parseCollection(data, parseChatTurn);
@@ -51,7 +50,7 @@ export class ApiPersistenceService {
 
   async saveChatTurn(profileName: string, turn: ChatTurn): Promise<void> {
     await this.writeJson(
-      `${API_BASE_URL}/chat-history/${encodeURIComponent(profileName)}`,
+      `${this.apiBaseUrl()}/chat-history/${encodeURIComponent(profileName)}`,
       'POST',
       turn,
       'chat history',
@@ -60,13 +59,13 @@ export class ApiPersistenceService {
 
   async loadBulletinPosts(limit: number): Promise<BulletinBoardEntry[]> {
     const query = new URLSearchParams({ limit: String(limit) });
-    const data = await this.readJson(`${API_BASE_URL}/bulletin/posts?${query}`, 'bulletin posts');
+    const data = await this.readJson(`${this.apiBaseUrl()}/bulletin/posts?${query}`, 'bulletin posts');
     return parseCollection(data, parseBulletinPost);
   }
 
   async saveBulletinPost(post: Omit<BulletinBoardEntry, 'id'>): Promise<string> {
     const result = await this.writeJson(
-      `${API_BASE_URL}/bulletin/posts`,
+      `${this.apiBaseUrl()}/bulletin/posts`,
       'POST',
       post,
       'bulletin post',
@@ -83,7 +82,7 @@ export class ApiPersistenceService {
     reaction: BulletinReaction,
   ): Promise<void> {
     await this.writeJson(
-      `${API_BASE_URL}/bulletin/posts/${encodeURIComponent(postId)}/reactions/${encodeURIComponent(userId)}`,
+      `${this.apiBaseUrl()}/bulletin/posts/${encodeURIComponent(postId)}/reactions/${encodeURIComponent(userId)}`,
       'PUT',
       reaction,
       'bulletin post reaction',
@@ -92,7 +91,7 @@ export class ApiPersistenceService {
 
   async saveBulletinComment(postId: string, comment: BulletinComment): Promise<void> {
     await this.writeJson(
-      `${API_BASE_URL}/bulletin/posts/${encodeURIComponent(postId)}/comments`,
+      `${this.apiBaseUrl()}/bulletin/posts/${encodeURIComponent(postId)}/comments`,
       'POST',
       comment,
       'bulletin post comment',
@@ -101,7 +100,7 @@ export class ApiPersistenceService {
 
   async loadUserProfile(userId: string): Promise<UserProfile | null> {
     const value = await this.readJson(
-      `${API_BASE_URL}/users/${encodeURIComponent(userId)}`,
+      `${this.apiBaseUrl()}/users/${encodeURIComponent(userId)}`,
       'user profile',
     );
     if (value === null) return null;
@@ -129,7 +128,7 @@ export class ApiPersistenceService {
 
   async saveUserProfile(profile: UserProfile): Promise<void> {
     await this.writeJson(
-      `${API_BASE_URL}/users/${encodeURIComponent(profile.id)}`,
+      `${this.apiBaseUrl()}/users/${encodeURIComponent(profile.id)}`,
       'PUT',
       profile,
       'user profile',
@@ -142,6 +141,10 @@ export class ApiPersistenceService {
       throw new Error(`Backend returned HTTP ${response.status} while loading ${label}.`);
     }
     return response.json();
+  }
+
+  private apiBaseUrl(): string {
+    return `${getBackendOrigin()}/api`;
   }
 
   private async writeJson(

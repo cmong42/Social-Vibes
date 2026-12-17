@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { createDatabase } from './database.js';
 
 const PORT = process.env.PORT || 3000;
-const OLLAMA_BASE_URL = 'http://100.112.113.39:11434';
+const OLLAMA_BASE_URL = 'http://127.0.0.1:11434';
 const OLLAMA_URL = `${OLLAMA_BASE_URL}/api/chat`;
 const OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'gpt-oss:20b';
 const FORWARDED_CLIENT_IP = '100.112.113.39';
@@ -37,7 +37,10 @@ const stripHopByHopHeaders = (headers) => {
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isString = (value) => typeof value === 'string';
 
-export function createApp({ db = createDatabase(fileURLToPath(new URL('./social-vibes.sqlite', import.meta.url))) } = {}) {
+export function createApp({
+  db = createDatabase(fileURLToPath(new URL('./social-vibes.sqlite', import.meta.url))),
+  fetchImpl = fetch,
+} = {}) {
   const app = express();
   app.locals.db = db;
 
@@ -162,22 +165,28 @@ export function createApp({ db = createDatabase(fileURLToPath(new URL('./social-
   });
 
   app.post('/chat', async (req, res) => {
-    const { message } = req.body ?? {};
-    if (!message) return res.status(400).json({ error: 'Message is required' });
+    const request = req.body ?? {};
+    const hasPrompt = Object.hasOwn(request, 'prompt');
+    const content = hasPrompt ? request.prompt : request.message;
+    if (!isString(content) || !content.trim()) {
+      return res.status(400).json({ error: 'A non-empty message or prompt is required.' });
+    }
     try {
-      const response = await fetch(OLLAMA_URL, {
+      const response = await fetchImpl(OLLAMA_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model: OLLAMA_MODEL,
           stream: false,
-          messages: [
-            {
-              role: 'system',
-              content: 'You are a kind and uplifting best friend to the user. Reply with positive words and encouragement, however, avoid being cheesy or disingenuous.'
-            },
-            { role: 'user', content: message }
-          ]
+          messages: hasPrompt
+            ? [{ role: 'user', content }]
+            : [
+                {
+                  role: 'system',
+                  content: 'You are a kind and uplifting best friend to the user. Reply with positive words and encouragement, however, avoid being cheesy or disingenuous.'
+                },
+              { role: 'user', content },
+            ],
         })
       });
       if (!response.ok) {

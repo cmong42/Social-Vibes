@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ContactsDatabase } from '../contacts/contacts-database';
 import { ApiPersistenceService } from '../api-persistence.service';
 import { Chat } from './chat';
-import { LiteRtChatService } from './litert-chat.service';
+import { ChatGenerationService } from './chat-generation.service';
 
 describe('Chat', () => {
   let component: Chat;
@@ -37,7 +37,7 @@ describe('Chat', () => {
           },
         },
         {
-          provide: LiteRtChatService,
+          provide: ChatGenerationService,
           useValue: { generateResponse },
         },
         {
@@ -128,7 +128,7 @@ describe('Chat', () => {
     expect(firstPrompt).toContain('Return plain text only');
     expect(firstPrompt).toContain("I'm Sunny");
     expect(firstPrompt).toContain('How are you?');
-    expect(generateResponse).toHaveBeenNthCalledWith(1, firstPrompt, 'sunny');
+    expect(generateResponse).toHaveBeenNthCalledWith(1, firstPrompt);
     expect(fixture.nativeElement.querySelector('.input-wrapper .send-button')).toBeNull();
     expect(component.messages).toEqual([
       { text: 'How are you?', user: true },
@@ -145,7 +145,7 @@ describe('Chat', () => {
     expect(secondPrompt).toContain('Friend: How are you?');
     expect(secondPrompt).toContain('sunny: I am doing well!');
     expect(secondPrompt).toContain('What made it a good day?');
-    expect(generateResponse).toHaveBeenNthCalledWith(2, secondPrompt, 'sunny');
+    expect(generateResponse).toHaveBeenNthCalledWith(2, secondPrompt);
     expect(component.messages).toEqual([
       { text: 'How are you?', user: true },
       { text: 'I am doing well!', user: false },
