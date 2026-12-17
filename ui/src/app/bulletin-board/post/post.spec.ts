@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
-import { FirebasePersistenceService } from '../../firebase-persistence.service';
+import { ApiPersistenceService } from '../../api-persistence.service';
 import { UserSettingsService } from '../../settings/user-settings.service';
 import { Post } from './post';
 
@@ -17,7 +17,7 @@ describe('Post', () => {
       imports: [Post],
       providers: [
         {
-          provide: FirebasePersistenceService,
+          provide: ApiPersistenceService,
           useValue: { saveBulletinReaction, saveBulletinComment },
         },
         {

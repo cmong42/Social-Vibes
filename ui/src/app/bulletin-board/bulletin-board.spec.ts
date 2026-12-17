@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LiteRtChatService } from '../chat/litert-chat.service';
 import { ContactsDatabase } from '../contacts/contacts-database';
-import { FirebasePersistenceService } from '../firebase-persistence.service';
+import { ApiPersistenceService } from '../api-persistence.service';
 import { UserSettingsService } from '../settings/user-settings.service';
 import {
   BulletinBoard,
@@ -47,7 +47,7 @@ describe('BulletinBoard', () => {
           useValue: { generateResponse },
         },
         {
-          provide: FirebasePersistenceService,
+          provide: ApiPersistenceService,
           useValue: {
             loadBulletinPosts,
             saveBulletinPost,
@@ -101,8 +101,8 @@ describe('BulletinBoard', () => {
 
     expect(options.map((option) => option.textContent?.trim())).toEqual([
       'Choose a personality',
-      'sunny',
       'billie',
+      'sunny',
     ]);
   });
 
@@ -120,7 +120,7 @@ describe('BulletinBoard', () => {
     ]);
   });
 
-  it('restores saved bulletin posts from Firebase', async () => {
+  it('restores saved bulletin posts from the backend', async () => {
     fixture.destroy();
     loadBulletinPosts.mockResolvedValueOnce([
       {
@@ -162,7 +162,7 @@ describe('BulletinBoard', () => {
     const sunnyPrompt = generateResponse.mock.calls[0][0] as string;
     expect(sunnyPrompt).toContain('Write a short bulletin-board post as sunny.');
     expect(sunnyPrompt).toContain('never switch to another personality.');
-    expect(sunnyPrompt).toContain('Sunny is upbeat, kind, and loves the outdoors.');
+    expect(sunnyPrompt).toContain("Hey! I'm Sunny");
     expect(sunnyPrompt).not.toContain('Billie is thoughtful');
     expect(component.selectedPosts[0].text).toContain('☀️');
     expect(saveBulletinPost).toHaveBeenCalledWith(
@@ -176,7 +176,7 @@ describe('BulletinBoard', () => {
     await vi.waitFor(() => expect(component.selectedPosts.length).toBe(1));
     const billiePrompt = generateResponse.mock.calls[1][0] as string;
     expect(billiePrompt).toContain('Write a short bulletin-board post as billie.');
-    expect(billiePrompt).toContain('Billie is thoughtful, witty, and enjoys quiet evenings.');
+    expect(billiePrompt).toContain("I'm are a nonplussed");
     expect(billiePrompt).not.toContain('Sunny is upbeat');
     expect(component.selectedPosts[0].text).toContain('🌙');
     expect(component.selectedPosts[0].personality).toBe('billie');
@@ -185,7 +185,7 @@ describe('BulletinBoard', () => {
     await vi.waitFor(() => expect(component.selectedPosts.length).toBe(2));
     const secondSunnyPrompt = generateResponse.mock.calls[2][0] as string;
     expect(secondSunnyPrompt).toContain('Write a short bulletin-board post as sunny.');
-    expect(secondSunnyPrompt).toContain('Sunny is upbeat, kind, and loves the outdoors.');
+    expect(secondSunnyPrompt).toContain("Hey! I'm Sunny");
     expect(component.selectedPosts[0].text).toContain('🌿');
     expect(component.selectedPosts[0].personality).toBe('sunny');
   });
@@ -222,6 +222,10 @@ describe('BulletinBoard', () => {
 
   it('automatically invites a random personality within 30 seconds', async () => {
     vi.useFakeTimers();
+    component.personalities.set([
+      { name: 'sunny', description: 'Sunny is upbeat.' },
+      { name: 'billie', description: 'Billie is thoughtful.' },
+    ]);
     component.posts.set(
       ['recent-1', 'recent-2', 'recent-3', 'older'].map((id) => ({
         id,
@@ -256,6 +260,10 @@ describe('BulletinBoard', () => {
 
   it('lets a random other personality comment and react to one of the three newest posts', async () => {
     component.selectedPersonality.set('sunny');
+    component.personalities.set([
+      { name: 'sunny', description: 'Sunny is upbeat.' },
+      { name: 'billie', description: "My name is Billie. I'm are a nonplussed, emo/goth teenage girl." },
+    ]);
     component.posts.set(
       ['recent-1', 'recent-2', 'recent-3', 'older'].map((id) => ({
         id,
@@ -267,14 +275,14 @@ describe('BulletinBoard', () => {
       })),
     );
     generateResponse.mockResolvedValueOnce('COMMENT: That made me smile!\nEMOJI: ❤️');
-    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    vi.spyOn(Math, 'random').mockReturnValue(0.99999);
 
     await component.askAnotherPersonalityToComment();
 
     const [prompt, profileId] = generateResponse.mock.calls.at(-1) as [string, string];
     expect(profileId).toBe('bulletin-comment-billie');
     expect(prompt).toContain('You are billie');
-    expect(prompt).toContain('Billie is thoughtful, witty, and enjoys quiet evenings.');
+    expect(prompt).toContain("I'm are a nonplussed");
     expect(prompt).toContain('Post: Post recent-3');
     expect(prompt).not.toContain('Post: Post older');
     expect(saveBulletinReaction).toHaveBeenCalledWith('recent-3', 'ai-billie', {

@@ -6,10 +6,11 @@
     "backend"
   ],
   "scripts": {
-    "start:ui": "npm workspace ui run start",
-    "start:backend": "npm workspace backend start",
-    "build:ui": "npm workspace ui run build",
-    "test:ui": "npm workspace ui run test",
-    "dev:backend": "npm workspace backend run start"
+    "start:ui": "npm run start --workspace=ui",
+    "start:backend": "npm run start --workspace=backend",
+    "build:ui": "npm run build --workspace=ui",
+    "test:ui": "npm run test --workspace=ui -- --watch=false",
+    "test:backend": "npm run test --workspace=backend",
+    "dev:backend": "npm run start --workspace=backend"
   }
 }

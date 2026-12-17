@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { Preferences } from '@capacitor/preferences';
-import { FirebasePersistenceService, type UserProfile } from '../firebase-persistence.service';
+import { ApiPersistenceService, type UserProfile } from '../api-persistence.service';
 
 const USER_ID_KEY = 'social-vibes.user-id';
 
@@ -9,7 +9,7 @@ export class UserSettingsService {
   readonly profile = signal<UserProfile | null>(null);
   private loadingProfile: Promise<UserProfile> | null = null;
 
-  constructor(private readonly firebasePersistence: FirebasePersistenceService) {}
+  constructor(private readonly persistence: ApiPersistenceService) {}
 
   loadProfile(): Promise<UserProfile> {
     const currentProfile = this.profile();
@@ -26,14 +26,14 @@ export class UserSettingsService {
   async saveProfile(profile: Omit<UserProfile, 'id'>): Promise<UserProfile> {
     const id = await this.getOrCreateUserId();
     const savedProfile = { ...profile, id };
-    await this.firebasePersistence.saveUserProfile(savedProfile);
+    await this.persistence.saveUserProfile(savedProfile);
     this.profile.set(savedProfile);
     return savedProfile;
   }
 
   private async fetchProfile(): Promise<UserProfile> {
     const id = await this.getOrCreateUserId();
-    const profile = await this.firebasePersistence.loadUserProfile(id);
+    const profile = await this.persistence.loadUserProfile(id);
     const loadedProfile = profile ?? {
       id,
       name: '',

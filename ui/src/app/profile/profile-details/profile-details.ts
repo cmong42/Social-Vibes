@@ -1,8 +1,7 @@
 import { Component, OnInit, computed, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ContactsDatabase } from '../../contacts/contacts-database';
-
-const DATABASE_URL = 'https://social-vibes-5baa3-default-rtdb.firebaseio.com/';
+import { getAiPersonality } from '../../ai-personalities';
 
 @Component({
   imports: [RouterLink],
@@ -47,14 +46,10 @@ export class ProfileDetails implements OnInit {
     this.profileId.set(profileId);
 
     try {
-      const key = encodeURIComponent(`${profileId}_profile`);
-      const response = await fetch(`${DATABASE_URL}${key}.json`);
-      if (!response.ok) {
-        throw new Error(`Firebase returned HTTP ${response.status}`);
+      const text = getAiPersonality(profileId);
+      if (text === null) {
+        throw new Error('This AI personality could not be found.');
       }
-
-      const value: unknown = await response.json();
-      const text = typeof value === 'string' ? value : (JSON.stringify(value) ?? String(value));
       this.profileValue.set(text.replace(/\byou are\b/gi, "I'm").replace(/\byou\b/gi, 'I'));
     } catch (error) {
       this.error.set(error instanceof Error ? error.message : 'Unable to load this profile.');

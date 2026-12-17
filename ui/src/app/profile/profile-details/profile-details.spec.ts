@@ -57,12 +57,12 @@ describe('ProfileDetails', () => {
   });
 
   it('loads the selected profile and rewrites it in first person', () => {
-    expect(fetchSpy).toHaveBeenCalledWith(
-      'https://social-vibes-5baa3-default-rtdb.firebaseio.com/sunny_profile.json',
+    expect(fetchSpy).not.toHaveBeenCalledWith(
+      expect.stringContaining('sunny_profile'),
     );
     expect(fixture.nativeElement.querySelector('.profile-picture')?.textContent).toContain('S');
     expect(fixture.nativeElement.textContent).toContain(
-      "I'm a kind person. I make friends wherever I go.",
+      "Hey! I'm Sunny",
     );
   });
 
@@ -75,6 +75,8 @@ describe('ProfileDetails', () => {
 
   it('adds the profile to contacts and disables Add', async () => {
     const addButton = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    await vi.waitFor(() => expect(component.contactsReady()).toBe(true));
+    fixture.detectChanges();
     expect(addButton.disabled).toBe(false);
 
     addButton.click();

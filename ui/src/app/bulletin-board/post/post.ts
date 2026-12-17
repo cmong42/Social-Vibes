@@ -11,12 +11,12 @@ import {
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
-  FirebasePersistenceService,
+  ApiPersistenceService,
   type BulletinComment,
   type BulletinReactions,
   type BulletinReaction,
   type UserProfile,
-} from '../../firebase-persistence.service';
+} from '../../api-persistence.service';
 import { UserSettingsService } from '../../settings/user-settings.service';
 
 const POST_EMOJIS = ['😊', '😄', '🤗', '👍', '❤️', '🔥', '🎉', '🌟'] as const;
@@ -52,7 +52,7 @@ export class Post implements OnChanges, OnInit {
   private reactionSaveQueue: Promise<void> = Promise.resolve();
 
   constructor(
-    private readonly firebasePersistence: FirebasePersistenceService,
+    private readonly persistence: ApiPersistenceService,
     private readonly userSettings: UserSettingsService,
   ) {}
 
@@ -159,7 +159,7 @@ export class Post implements OnChanges, OnInit {
     };
     this.comments.update((comments) => [...comments, savedComment]);
     this.newComment = '';
-    void this.firebasePersistence
+    void this.persistence
       .saveBulletinComment(this.post.id, savedComment)
       .then(() => this.activitySaveError.set(null))
       .catch((error: unknown) => {
@@ -181,7 +181,7 @@ export class Post implements OnChanges, OnInit {
   private saveReaction(userId: string): void {
     const reaction: BulletinReaction = { ...this.reactions()[userId] };
     this.reactionSaveQueue = this.reactionSaveQueue
-      .then(() => this.firebasePersistence.saveBulletinReaction(this.post.id, userId, reaction))
+      .then(() => this.persistence.saveBulletinReaction(this.post.id, userId, reaction))
       .then(() => this.activitySaveError.set(null))
       .catch((error: unknown) => {
         this.activitySaveError.set(

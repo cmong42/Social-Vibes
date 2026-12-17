@@ -1,13 +1,8 @@
 import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { getAiPersonalities, type AiPersonality } from '../ai-personalities';
 
-interface DiscoverProfile {
-  name: string;
-  description: string;
-}
-
-const PROFILE_DATABASE_URL = 'https://social-vibes-5baa3-default-rtdb.firebaseio.com/.json';
 const SEARCH_DELAY_MS = 400;
 
 @Component({
@@ -18,8 +13,8 @@ const SEARCH_DELAY_MS = 400;
 })
 export class Discover implements OnInit, OnDestroy {
   query = '';
-  readonly profiles = signal<DiscoverProfile[]>([]);
-  readonly results = signal<DiscoverProfile[]>([]);
+  readonly profiles = signal<AiPersonality[]>([]);
+  readonly results = signal<AiPersonality[]>([]);
   readonly loadingProfiles = signal(true);
   readonly searching = signal(false);
   readonly hasSearched = signal(false);
@@ -29,12 +24,7 @@ export class Discover implements OnInit, OnDestroy {
 
   async ngOnInit(): Promise<void> {
     try {
-      const response = await fetch(PROFILE_DATABASE_URL);
-      if (!response.ok) {
-        throw new Error(`Firebase returned HTTP ${response.status}`);
-      }
-
-      this.profiles.set(this.parseProfiles(await response.json()));
+      this.profiles.set(getAiPersonalities());
     } catch (error) {
       this.profileError.set(error instanceof Error ? error.message : 'Unable to load profiles.');
     } finally {
@@ -88,16 +78,4 @@ export class Discover implements OnInit, OnDestroy {
     this.searching.set(false);
   }
 
-  private parseProfiles(data: unknown): DiscoverProfile[] {
-    if (data === null || typeof data !== 'object' || Array.isArray(data)) {
-      return [];
-    }
-
-    return Object.entries(data)
-      .filter(([key]) => key.endsWith('_profile') && key.length > '_profile'.length)
-      .map(([key, value]) => ({
-        name: key.slice(0, -'_profile'.length),
-        description: typeof value === 'string' ? value : (JSON.stringify(value) ?? String(value)),
-      }));
-  }
 }

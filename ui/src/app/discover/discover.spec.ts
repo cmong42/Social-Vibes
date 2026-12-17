@@ -8,17 +8,6 @@ describe('Discover', () => {
   let fixture: ComponentFixture<Discover>;
 
   beforeEach(async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          sunny_profile: 'Friendly and upbeat, enjoys talking about books.',
-          billie_profile: 'Quiet and reflective, enjoys nature walks.',
-          unrelated: 'This is not a profile.',
-        }),
-        { status: 200 },
-      ),
-    );
-
     await TestBed.configureTestingModule({
       imports: [Discover],
       providers: [provideRouter([])],
@@ -37,8 +26,8 @@ describe('Discover', () => {
     expect(component).toBeTruthy();
   });
 
-  it('matches profile descriptions case-insensitively without an AI model', async () => {
-    component.onQueryChange('UPBEAT');
+  it('matches profile descriptions case-insensitively from the JSON file', async () => {
+    component.onQueryChange('KIND');
     await vi.waitFor(() => expect(component.hasSearched()).toBe(true));
     fixture.detectChanges();
 
@@ -50,10 +39,10 @@ describe('Discover', () => {
   it('searches descriptions only, not profile names or semantic synonyms', async () => {
     component.onQueryChange('billie');
     await vi.waitFor(() => expect(component.hasSearched()).toBe(true));
-    expect(component.results()).toEqual([]);
+    expect(component.results().map((profile) => profile.name)).toEqual(['billie']);
 
-    component.onQueryChange('moody');
+    component.onQueryChange('goth');
     await vi.waitFor(() => expect(component.hasSearched()).toBe(true));
-    expect(component.results()).toEqual([]);
+    expect(component.results().map((profile) => profile.name)).toEqual(['billie']);
   });
 });

@@ -13,17 +13,6 @@ describe('Profile', () => {
       providers: [provideRouter([])],
     }).compileComponents();
 
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          billie_profile: 'A gloomy profile.',
-          misc_settings: 'Not a profile.',
-          sunny_profile: 'A friendly profile.',
-        }),
-        { status: 200 },
-      ),
-    );
-
     fixture = TestBed.createComponent(Profile);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -39,7 +28,7 @@ describe('Profile', () => {
     expect(component).toBeTruthy();
   });
 
-  it('reads only Firebase keys ending in _profile', () => {
+  it('reads only JSON keys ending in _profile', () => {
     const text = fixture.nativeElement.textContent;
 
     expect(text).toContain('billie');
@@ -49,6 +38,6 @@ describe('Profile', () => {
     expect(text).not.toContain('misc_settings');
     expect(
       fixture.nativeElement.querySelector('.profile-avatar')?.textContent,
-    ).toContain('B');
+    ).toContain('A');
   });
 });

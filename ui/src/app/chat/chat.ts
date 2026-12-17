@@ -3,10 +3,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ContactsDatabase } from '../contacts/contacts-database';
-import { FirebasePersistenceService } from '../firebase-persistence.service';
+import { ApiPersistenceService } from '../api-persistence.service';
 import { LiteRtChatService } from './litert-chat.service';
+import { getAiPersonality } from '../ai-personalities';
 
-const DATABASE_URL = 'https://social-vibes-5baa3-default-rtdb.firebaseio.com/';
 const MAX_CONTEXT_MESSAGES = 20;
 
 export function buildProfileChatPrompt(
@@ -66,7 +66,7 @@ export class Chat implements OnInit {
   constructor(
     private readonly contactsDatabase: ContactsDatabase,
     private readonly liteRtChat: LiteRtChatService,
-    private readonly firebasePersistence: FirebasePersistenceService,
+    private readonly persistence: ApiPersistenceService,
   ) {}
 
   async ngOnInit(): Promise<void> {
@@ -109,15 +109,10 @@ export class Chat implements OnInit {
 
   private async loadProfile(name: string, requestVersion: number): Promise<void> {
     try {
-      const key = encodeURIComponent(`${name}_profile`);
-      const response = await fetch(`${DATABASE_URL}${key}.json`);
-      if (!response.ok) {
-        throw new Error(`Firebase returned HTTP ${response.status}`);
+      const description = getAiPersonality(name);
+      if (description === null) {
+        throw new Error('This AI personality could not be found.');
       }
-
-      const value: unknown = await response.json();
-      const description =
-        typeof value === 'string' ? value : (JSON.stringify(value) ?? String(value));
       if (requestVersion === this.profileLoadVersion) {
         this.profileDescription.set(description);
       }
@@ -136,7 +131,7 @@ export class Chat implements OnInit {
 
   private async loadChatHistory(name: string, requestVersion: number): Promise<void> {
     try {
-      const turns = await this.firebasePersistence.loadChatTurns(name);
+      const turns = await this.persistence.loadChatTurns(name);
       if (requestVersion === this.profileLoadVersion) {
         this.messages = turns.flatMap(({ userMessage, assistantMessage }) => [
           { text: userMessage, user: true },
@@ -198,7 +193,7 @@ export class Chat implements OnInit {
       }
 
       try {
-        await this.firebasePersistence.saveChatTurn(contact, turn);
+        await this.persistence.saveChatTurn(contact, turn);
         if (this.selectedContact() === contact) {
           this.historySaveError.set(null);
         }

@@ -1,12 +1,10 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { getAiPersonalities } from '../ai-personalities';
 
 interface ProfileEntry {
   name: string;
 }
-
-const DATABASE_URL =
-  'https://social-vibes-5baa3-default-rtdb.firebaseio.com/.json';
 
 @Component({
   imports: [RouterLink],
@@ -21,13 +19,7 @@ export class Profile implements OnInit {
 
   async ngOnInit(): Promise<void> {
     try {
-      const response = await fetch(DATABASE_URL);
-      if (!response.ok) {
-        throw new Error(`Firebase returned HTTP ${response.status}`);
-      }
-
-      const data: unknown = await response.json();
-      this.profiles.set(this.getProfileEntries(data));
+      this.profiles.set(getAiPersonalities().map(({ name }) => ({ name })));
     } catch (error) {
       this.error.set(
         error instanceof Error ? error.message : 'Unable to load profiles.',
@@ -37,13 +29,4 @@ export class Profile implements OnInit {
     }
   }
 
-  private getProfileEntries(data: unknown): ProfileEntry[] {
-    if (data === null || typeof data !== 'object' || Array.isArray(data)) {
-      return [];
-    }
-
-    return Object.entries(data)
-      .filter(([key]) => key.endsWith('_profile'))
-      .map(([key]) => ({ name: key.slice(0, -'_profile'.length) }));
-  }
 }

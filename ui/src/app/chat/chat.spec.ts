@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ContactsDatabase } from '../contacts/contacts-database';
-import { FirebasePersistenceService } from '../firebase-persistence.service';
+import { ApiPersistenceService } from '../api-persistence.service';
 import { Chat } from './chat';
 import { LiteRtChatService } from './litert-chat.service';
 
@@ -41,7 +41,7 @@ describe('Chat', () => {
           useValue: { generateResponse },
         },
         {
-          provide: FirebasePersistenceService,
+          provide: ApiPersistenceService,
           useValue: { loadChatTurns, saveChatTurn },
         },
       ],
@@ -115,8 +115,8 @@ describe('Chat', () => {
       .mockResolvedValueOnce('The quiet has been lovely.');
     fixture.detectChanges();
 
-    expect(fetchSpy).toHaveBeenCalledWith(
-      'https://social-vibes-5baa3-default-rtdb.firebaseio.com/sunny_profile.json',
+    expect(fetchSpy).not.toHaveBeenCalledWith(
+      expect.stringContaining('sunny_profile'),
     );
     expect(sendButton.disabled).toBe(false);
 
@@ -126,7 +126,7 @@ describe('Chat', () => {
     expect(firstPrompt).toContain('Treat the profile as background for personality and tone');
     expect(firstPrompt).toContain('do not repeat your previous answer');
     expect(firstPrompt).toContain('Return plain text only');
-    expect(firstPrompt).toContain('Sunny is kind, positive, and always friendly.');
+    expect(firstPrompt).toContain("I'm Sunny");
     expect(firstPrompt).toContain('How are you?');
     expect(generateResponse).toHaveBeenNthCalledWith(1, firstPrompt, 'sunny');
     expect(fixture.nativeElement.querySelector('.input-wrapper .send-button')).toBeNull();
@@ -140,7 +140,7 @@ describe('Chat', () => {
     await component.sendMessage();
 
     const secondPrompt = component.pendingPrompt() ?? '';
-    expect(secondPrompt).toContain('Sunny is kind, positive, and always friendly.');
+    expect(secondPrompt).toContain("Hey! I'm Sunny");
     expect(secondPrompt).toContain('Recent conversation (oldest first):');
     expect(secondPrompt).toContain('Friend: How are you?');
     expect(secondPrompt).toContain('sunny: I am doing well!');
@@ -183,7 +183,7 @@ describe('Chat', () => {
     expect(component.messages).toEqual([]);
   });
 
-  it('restores and saves chat turns in Firebase', async () => {
+  it('restores and saves chat turns through the backend', async () => {
     loadChatTurns.mockResolvedValueOnce([
       {
         userMessage: 'Hi there',

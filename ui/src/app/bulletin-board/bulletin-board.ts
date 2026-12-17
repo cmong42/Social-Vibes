@@ -4,18 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { LiteRtChatService } from '../chat/litert-chat.service';
 import { ContactsDatabase } from '../contacts/contacts-database';
 import {
-  FirebasePersistenceService,
+  ApiPersistenceService,
   type BulletinComment,
   type BulletinReaction,
-} from '../firebase-persistence.service';
+} from '../api-persistence.service';
 import { Post, type BulletinPost } from './post/post';
+import { getAiPersonalities, type AiPersonality } from '../ai-personalities';
 
-interface Personality {
-  name: string;
-  description: string;
-}
-
-const PROFILE_DATABASE_URL = 'https://social-vibes-5baa3-default-rtdb.firebaseio.com/.json';
 const POST_INTERVAL_MS = 15_000;
 const MIN_COMMENT_INTERVAL_MS = 5_000;
 const MAX_COMMENT_INTERVAL_MS = 30_000;
@@ -69,7 +64,7 @@ export function parseBulletinCommentResponse(response: string): { comment: strin
   templateUrl: './bulletin-board.html',
 })
 export class BulletinBoard implements OnInit, OnDestroy {
-  readonly personalities = signal<Personality[]>([]);
+  readonly personalities = signal<AiPersonality[]>([]);
   readonly contacts = signal<string[]>([]);
   readonly selectedPersonality = signal<string | null>(null);
   readonly posts = signal<BulletinPost[]>([]);
@@ -92,7 +87,7 @@ export class BulletinBoard implements OnInit, OnDestroy {
 
   constructor(
     private readonly liteRtChat: LiteRtChatService,
-    private readonly firebasePersistence: FirebasePersistenceService,
+    private readonly persistence: ApiPersistenceService,
     private readonly contactsDatabase: ContactsDatabase,
   ) {}
 
@@ -102,12 +97,7 @@ export class BulletinBoard implements OnInit, OnDestroy {
 
   private async loadPersonalities(): Promise<void> {
     try {
-      const response = await fetch(PROFILE_DATABASE_URL);
-      if (!response.ok) {
-        throw new Error(`Firebase returned HTTP ${response.status}`);
-      }
-
-      this.personalities.set(this.parsePersonalities(await response.json()));
+      this.personalities.set(getAiPersonalities());
     } catch (error) {
       this.profileError.set(
         error instanceof Error ? error.message : 'Unable to load AI personalities.',
@@ -119,7 +109,7 @@ export class BulletinBoard implements OnInit, OnDestroy {
 
   private async loadSavedPosts(): Promise<void> {
     try {
-      const savedPosts = await this.firebasePersistence.loadBulletinPosts(MAX_POSTS);
+      const savedPosts = await this.persistence.loadBulletinPosts(MAX_POSTS);
       this.posts.set(
         savedPosts.map(({ id, personality, text, createdAt, reactions, comments }) => ({
           id,
@@ -161,7 +151,7 @@ export class BulletinBoard implements OnInit, OnDestroy {
     return personality ? this.posts().filter((post) => post.personality === personality) : [];
   }
 
-  get contactPersonalities(): Personality[] {
+  get contactPersonalities(): AiPersonality[] {
     const contactNames = new Set(this.contacts());
     return this.personalities().filter(({ name }) => contactNames.has(name));
   }
@@ -222,8 +212,8 @@ export class BulletinBoard implements OnInit, OnDestroy {
         createdAt: new Date().toISOString(),
       };
 
-      await this.firebasePersistence.saveBulletinReaction(targetPost.id, userId, reaction);
-      await this.firebasePersistence.saveBulletinComment(targetPost.id, comment);
+      await this.persistence.saveBulletinReaction(targetPost.id, userId, reaction);
+      await this.persistence.saveBulletinComment(targetPost.id, comment);
       this.posts.update((posts) =>
         posts.map((post) =>
           post.id === targetPost.id
@@ -337,7 +327,7 @@ export class BulletinBoard implements OnInit, OnDestroy {
         comments: [],
       };
       try {
-        const id = await this.firebasePersistence.saveBulletinPost(post);
+        const id = await this.persistence.saveBulletinPost(post);
         this.posts.update((posts) => [{ ...post, id, createdAt }, ...posts].slice(0, MAX_POSTS));
         this.persistenceError.set(null);
         this.scheduleRandomComment();
@@ -398,18 +388,6 @@ export class BulletinBoard implements OnInit, OnDestroy {
     this.commentPending = false;
   }
 
-  private parsePersonalities(data: unknown): Personality[] {
-    if (data === null || typeof data !== 'object' || Array.isArray(data)) {
-      return [];
-    }
-
-    return Object.entries(data)
-      .filter(([key]) => key.endsWith('_profile') && key.length > '_profile'.length)
-      .map(([key, value]) => ({
-        name: key.slice(0, -'_profile'.length),
-        description: typeof value === 'string' ? value : (JSON.stringify(value) ?? String(value)),
-      }));
-  }
 }
 
 function randomIndex(length: number): number {
